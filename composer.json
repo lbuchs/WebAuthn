@@ -17,6 +17,9 @@
         "ext-openssl": "*",
         "ext-mbstring": "*"
     },
+    "suggest": {
+        "ext-sodium": "Used to verify EdDSA (Ed25519) signatures when OpenSSL does not support Ed25519; enables the EdDSA algorithm in getCreateArgs()"
+    },
     "autoload": {
         "psr-4": {
             "lbuchs\\WebAuthn\\": "src"
