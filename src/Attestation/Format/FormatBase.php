@@ -37,10 +37,7 @@ abstract class FormatBase {
      * @return string|null
      */
     public function getCertificateChain() {
-        if ($this->_x5c_tempFile && \is_file($this->_x5c_tempFile)) {
-            return \file_get_contents($this->_x5c_tempFile);
-        }
-        return null;
+        return $this->_createX5cChainPem();
     }
 
     /**
@@ -92,6 +89,23 @@ abstract class FormatBase {
      * @return string|null
      */
     protected function _createX5cChainFile() {
+        $content = $this->_createX5cChainPem();
+
+        if ($content) {
+            $this->_x5c_tempFile = \tempnam(\sys_get_temp_dir(), 'x5c_');
+            if (\file_put_contents($this->_x5c_tempFile, $content) !== false) {
+                return $this->_x5c_tempFile;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * returns the PEM encoded chain without self signed certificates
+     * @return string|null
+     */
+    protected function _createX5cChainPem() {
         $content = '';
         if (\is_array($this->_x5c_chain) && \count($this->_x5c_chain) > 0) {
             foreach ($this->_x5c_chain as $x5c) {
@@ -122,14 +136,7 @@ abstract class FormatBase {
             }
         }
 
-        if ($content) {
-            $this->_x5c_tempFile = \tempnam(\sys_get_temp_dir(), 'x5c_');
-            if (\file_put_contents($this->_x5c_tempFile, $content) !== false) {
-                return $this->_x5c_tempFile;
-            }
-        }
-
-        return null;
+        return $content ?: null;
     }
 
 
